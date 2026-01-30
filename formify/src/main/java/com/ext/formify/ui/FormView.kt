@@ -1,14 +1,20 @@
 package com.ext.formify.ui
 
+import android.content.Context
+import android.widget.LinearLayout
 import com.ext.formify.callback.FormSubmitListener
 import com.ext.formify.field.FormField
 
-class FormView {
+class FormView(
+    private val context: Context,
+    private val container: LinearLayout
+) {
 
     private val fields = mutableListOf<FormField<*>>()
 
     fun addField(field: FormField<*>) {
         fields.add(field)
+        container.addView(field.render(context))
     }
 
     fun submit(listener: FormSubmitListener) {
@@ -16,18 +22,15 @@ class FormView {
         val data = mutableMapOf<String, Any?>()
 
         fields.forEach { field ->
-            val validationErrors = field.validate()
-            if (validationErrors.isNotEmpty()) {
-                errors[field.id] = validationErrors
+            val fieldErrors = field.validate()
+            if (fieldErrors.isNotEmpty()) {
+                errors[field.id] = fieldErrors
             } else {
                 data[field.id] = field.value
             }
         }
 
-        if (errors.isEmpty()) {
-            listener.onSuccess(data)
-        } else {
-            listener.onError(errors)
-        }
+        if (errors.isEmpty()) listener.onSuccess(data)
+        else listener.onError(errors)
     }
 }
