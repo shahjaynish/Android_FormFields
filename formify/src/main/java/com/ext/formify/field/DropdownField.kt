@@ -12,8 +12,10 @@ class DropdownField(
     val options: List<String>
 ) : FormField<String>(id, label) {
 
+    private lateinit var inputLayout: TextInputLayout
+
     override fun render(context: Context): View {
-        val layout = TextInputLayout(context).apply {
+        inputLayout = TextInputLayout(context).apply {
             hint = label
         }
 
@@ -24,13 +26,25 @@ class DropdownField(
 
         dropdown.setOnItemClickListener { _, _, position, _ ->
             value = options[position]
+            clearError()
         }
 
-        layout.addView(dropdown)
-        return layout
+        inputLayout.addView(dropdown)
+        rootView = inputLayout
+        return inputLayout
     }
 
     override fun validate(): List<String> {
-        return if (value.isNullOrBlank()) listOf("Please select $label") else emptyList()
+        return if (value.isNullOrBlank())
+            listOf("Please select $label")
+        else emptyList()
+    }
+
+    override fun showError(error: String) {
+        inputLayout.error = error
+    }
+
+    override fun clearError() {
+        inputLayout.error = null
     }
 }

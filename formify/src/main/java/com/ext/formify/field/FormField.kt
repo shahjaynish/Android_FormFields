@@ -8,8 +8,11 @@ abstract class FormField<T>(
     val label: String,
     var value: T? = null
 ) {
+    protected lateinit var rootView: View
+
+    abstract fun render(context: Context): View
     abstract fun validate(): List<String>
 
-    // 👇 NEW
-    abstract fun render(context: Context): View
+    open fun showError(error: String) {}
+    open fun clearError() {}
 }

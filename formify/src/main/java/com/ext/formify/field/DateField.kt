@@ -13,8 +13,10 @@ class DateField(
     label: String
 ) : FormField<Long>(id, label) {
 
+    private lateinit var inputLayout: TextInputLayout
+
     override fun render(context: Context): View {
-        val layout = TextInputLayout(context).apply {
+        inputLayout = TextInputLayout(context).apply {
             hint = label
         }
 
@@ -24,21 +26,36 @@ class DateField(
 
         editText.setOnClickListener {
             val picker = MaterialDatePicker.Builder.datePicker().build()
-            picker.show((context as androidx.fragment.app.FragmentActivity).supportFragmentManager, "DATE")
+            picker.show(
+                (context as androidx.fragment.app.FragmentActivity).supportFragmentManager,
+                "DATE_PICKER"
+            )
 
             picker.addOnPositiveButtonClickListener {
                 value = it
                 editText.setText(
                     SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(it))
                 )
+                clearError()
             }
         }
 
-        layout.addView(editText)
-        return layout
+        inputLayout.addView(editText)
+        rootView = inputLayout
+        return inputLayout
     }
 
     override fun validate(): List<String> {
-        return if (value == null) listOf("Please select $label") else emptyList()
+        return if (value == null)
+            listOf("Please select $label")
+        else emptyList()
+    }
+
+    override fun showError(error: String) {
+        inputLayout.error = error
+    }
+
+    override fun clearError() {
+        inputLayout.error = null
     }
 }

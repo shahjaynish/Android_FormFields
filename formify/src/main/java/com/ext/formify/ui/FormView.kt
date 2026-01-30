@@ -22,15 +22,21 @@ class FormView(
         val data = mutableMapOf<String, Any?>()
 
         fields.forEach { field ->
+            field.clearError()
             val fieldErrors = field.validate()
+
             if (fieldErrors.isNotEmpty()) {
+                field.showError(fieldErrors.first()) // 👈 inline error
                 errors[field.id] = fieldErrors
             } else {
                 data[field.id] = field.value
             }
         }
 
-        if (errors.isEmpty()) listener.onSuccess(data)
-        else listener.onError(errors)
+        if (errors.isEmpty()) {
+            listener.onSuccess(data)
+        } else {
+            listener.onError(errors)
+        }
     }
 }
